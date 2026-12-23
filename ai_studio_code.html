@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1565C0" />
+  <title>NeedNow – Your Daily Life Helper</title>
+  <style>
+    :root {
+      --primary: #1565C0;
+      --primary-light: #1E88E5;
+      --primary-soft: #E3F2FD;
+      --accent: #0288D1;
+      --danger: #D32F2F;
+      --danger-soft: #FFEBEE;
+      --success: #2E7D32;
+      --success-soft: #E8F5E9;
+      --warning: #ED6C02;
+      --warning-soft: #FFF3E0;
+      --bg: #F4F7FB;
+      --surface: #FFFFFF;
+      --text: #1A2332;
+      --text-muted: #5C6B7F;
+      --border: #E2E8F0;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(21, 101, 192, 0.08);
+      --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", Arial, sans-serif;
+    }
+
+    body {
+      background: #E2E8F0;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(0,0,0,0.12);
+      overflow-x: hidden;
+    }
+
+    /* Top App Bar */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 14px 16px 16px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 14px rgba(21, 101, 192, 0.25);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      background: #fff;
+      color: var(--primary);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .brand-title h1 { font-size: 18px; font-weight: 700; line-height: 1.1; }
+    .brand-title span { font-size: 11px; opacity: 0.9; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.18);
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      transition: var(--transition);
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    .lang-pill {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .badge-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      background: #FF5252;
+      border-radius: 50%;
+      border: 1.5px solid var(--primary);
+    }
+
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      padding: 6px 16px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .sync-bar.offline { background: var(--warning-soft); color: var(--warning); }
+
+    .main-content {
+      flex: 1;
+      padding: 14px 16px 88px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .search-box { position: relative; margin-bottom: 12px; }
+    .search-box input {
+      width: 100%;
+      padding: 11px 14px 11px 40px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      outline: none;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+    .search-box input:focus { border-color: var(--primary-light); }
+    .search-box svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      border: 1px solid rgba(226, 232, 240, 0.6);
+      transition: var(--transition);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 16px 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: var(--transition);
+    }
+    .feature-card:active { transform: scale(0.96); }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+
+    .feature-card h3 { font-size: 15px; font-weight: 700; }
+    .feature-card p { font-size: 12px; color: var(--text-muted); line-height: 1.35; }
+
+    .sos-banner {
+      background: linear-gradient(135deg, #D32F2F, #E53935);
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(211, 47, 47, 0.25);
+    }
+
+    .sos-btn {
+      background: #fff;
+      color: var(--danger);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      padding: 7px 14px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-success { background: var(--success-soft); color: var(--success); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-block { width: 100%; }
+
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: var(--text-muted); }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      background: #fff;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+    .badge-green { background: var(--success-soft); color: var(--success); }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+    .badge-orange { background: var(--warning-soft); color: var(--warning); }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 10px;
+      z-index: 60;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.05);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 12px;
+      transition: var(--transition);
+    }
+    .nav-item.active { color: var(--primary); background: var(--primary-soft); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
+
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 20px 18px 28px;
+      box-shadow: 0 -8px 30px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .close-btn {
+      background: var(--bg);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1E293B;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { display: block; animation: fadeIn 0.2s ease; }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .quiz-option.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); font-weight: 600; }
+    .quiz-option.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand" onclick="navigate('home')" style="cursor:pointer;">
+        <div class="brand-logo">N</div>
+        <div class="brand-title">
+          <h1>NeedNow</h1>
+          <span id="hdr-subtitle">আপনার দৈনন্দিন জীবনের সহায়ক</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="lang-pill" id="lang-toggle" onclick="toggleLang()">EN</button>
+        <button class="icon-btn" onclick="openNotifications()" aria-label="Notifications">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge-dot" id="notif-dot"></span>
+        </button>
+        <button class="icon-btn" onclick="navigate('profile')" aria-label="Profile">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Online / Offline Sync Bar -->
+  <div class="sync-bar" id="sync-bar">
+    <span id="sync-status-text">● অনলাইন ও সিঙ্কড</span>
+    <span id="sync-queue-count" style="cursor:pointer; text-decoration:underline;" onclick="syncNow()">সিঙ্ক করুন</span>
+  </div>
+
+  <!-- Main Dynamic View -->
+  <main class="main-content" id="app-view"></main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="home" onclick="navigate('home')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span data-i18n="nav_home">হোম</span>
+    </button>
+    <button class="nav-item" data-tab="blood" onclick="navigate('blood')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+      <span data-i18n="nav_blood">রক্ত</span>
+    </button>
+    <button class="nav-item" data-tab="services" onclick="navigate('services')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      <span data-i18n="nav_services">সেবা</span>
+    </button>
+    <button class="nav-item" data-tab="edu" onclick="navigate('edu')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span data-i18n="nav_edu">শিক্ষা</span>
+    </button>
+    <button class="nav-item" data-tab="profile" onclick="navigate('profile')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span data-i18n="nav_profile">অ্যাকাউন্ট</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Universal Bottom Sheet Modal -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 id="modal-title">Title</h3>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   1. I18N DICTIONARY (BANGLA DEFAULT & ENGLISH)
+   ========================================================= */
+const i18n = {
+  bn: {
+    subtitle: "আপনার দৈনন্দিন জীবনের সহায়ক",
+    nav_home: "হোম", nav_blood: "রক্ত", nav_services: "সেবা", nav_edu: "শিক্ষা", nav_profile: "অ্যাকাউন্ট",
+    welcome: "স্বাগতম,", guest: "অতিথি ব্যবহারকারী",
+    search_ph: "রক্তদাতা, মিস্ত্রি, নোট বা জরুরি সেবা খুঁজুন...",
+    sos_title: "জরুরি সাহায্য (৯৯৯)", sos_sub: "পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্স", call_now: "কল ৯৯৯",
+    blood_title: "রক্তদাতা খুঁজুন", blood_desc: "সকল গ্রুপ ও জেলা অনুযায়ী রক্তদাতা",
+    service_title: "স্থানীয় সেবা", service_desc: "ইলেকট্রিশিয়ান, প্লাম্বার, টিউটর ও মিস্ত্রি",
+    edu_title: "শিক্ষা কেন্দ্র", edu_desc: "SSC, HSC নোট, কুইজ ও অফলাইন সেভ",
+    emerg_title: "জরুরি কেন্দ্র", emerg_desc: "হাসপাতাল, পুলিশ, ফায়ার ও নিরাপত্তা",
+    online: "● অনলাইন ও সিঙ্কড", offline: "● অফলাইন মোড (লোকাল স্টোরেজ)",
+    sync_btn: "সিঙ্ক করুন", pending: "টি সিঙ্ক বাকি",
+    reg_donor: "+ রক্তদাতা নিবন্ধন", reg_service: "+ সেবা নিবন্ধন",
+    available: "সক্রিয়", unavailable: "ব্যস্ত", reveal_phone: "নম্বর দেখুন", call: "কল", sms: "SMS", copy: "কপি",
+    save_offline: "অফলাইনে সেভ", saved: "সেভড", take_quiz: "কুইজ দিন",
+    login: "লগইন", signup: "সাইন আপ", logout: "লগআউট", admin_panel: "অ্যাডমিন প্যানেল",
+    edit_profile: "প্রোফাইল এডিট", saved_items: "সেভ করা তথ্য", offline_sim: "অফলাইন সিমুলেশন",
+    view_profile: "প্রোফাইল", read_note: "নোট পড়ুন"
+  },
+  en: {
+    subtitle: "Your Daily Life Helper",
+    nav_home: "Home", nav_blood: "Blood", nav_services: "Services", nav_edu: "Edu", nav_profile: "Account",
+    welcome: "Welcome,", guest: "Guest User",
+    search_ph: "Search blood donors, technicians, notes, emergency...",
+    sos_title: "Emergency Help (999)", sos_sub: "Police, Fire Service & Ambulance", call_now: "Call 999",
+    blood_title: "Blood Donor Finder", blood_desc: "Search donors by blood group & district",
+    service_title: "Local Services", service_desc: "Electrician, Plumber, Tutor & Mechanic",
+    edu_title: "Education Center", edu_desc: "SSC, HSC notes, quizzes & offline vault",
+    emerg_title: "Emergency Center", emerg_desc: "Hospitals, Police, Fire & Safety guides",
+    online: "● Online & Synced", offline: "● Offline Mode (Local Cache)",
+    sync_btn: "Sync Now", pending: "pending sync",
+    reg_donor: "+ Register Donor", reg_service: "+ Register Service",
+    available: "Available", unavailable: "Unavailable", reveal_phone: "Reveal", call: "Call", sms: "SMS", copy: "Copy",
+    save_offline: "Save Offline", saved: "Saved", take_quiz: "Take Quiz",
+    login: "Login", signup: "Sign Up", logout: "Logout", admin_panel: "Admin Panel",
+    edit_profile: "Edit Profile", saved_items: "Saved Items", offline_sim: "Simulate Offline",
+    view_profile: "Profile", read_note: "Read Note"
+  }
+};
+
+/* =========================================================
+   2. BANGLADESH LOCALIZED DATA & STATE
+   ========================================================= */
+const DISTRICTS = ["Dhaka", "Chattogram", "Rajshahi", "Khulna", "Sylhet", "Barishal", "Rangpur", "Mymensingh", "Cumilla", "Gazipur", "Narayanganj", "Bogura"];
+
+const SERVICE_CATS = [
+  { id: "All", bn: "সকল", en: "All" },
+  { id: "Electrician", bn: "ইলেকট্রিশিয়ান", en: "Electrician" },
+  { id: "Plumber", bn: "প্লাম্বার", en: "Plumber" },
+  { id: "Mechanic", bn: "মেকানিক", en: "Mechanic" },
+  { id: "Computer Technician", bn: "কম্পিউটার", en: "Computer Tech" },
+  { id: "Private Tutor", bn: "টিউটর", en: "Private Tutor" }
+];
+
+const DEFAULT_DB = {
+  lang: "bn",
+  simulateOffline: false,
+  currentUser: null,
+  users: [
+    { id: "u1", name: "Admin NeedNow", email: "admin@neednow.app", pass: "admin123", phone: "01700000000", district: "Dhaka", bloodGroup: "O+", role: "admin", banned: false },
+    { id: "u2", name: "তানভীর আহমেদ", email: "tanvir@mail.com", pass: "123456", phone: "01711223344", district: "Dhaka", bloodGroup: "A+", role: "user", banned: false }
+  ],
+  donors: [
+    { id: "d1", name: "রাফিউজ্জামান রাকিব", group: "O+", district: "Dhaka", area: "Mirpur 10", phone: "01712345678", lastDonated: "৪ মাস আগে", available: true, privacy: true, verified: true },
+    { id: "d2", name: "সাদিয়া ইসলাম", group: "A+", district: "Chattogram", area: "GEC Circle", phone: "01819876543", lastDonated: "৬ মাস আগে", available: true, privacy: true, verified: true },
+    { id: "d3", name: "মেহেদী হাসান", group: "B+", district: "Rajshahi", area: "Shaheb Bazar", phone: "01911223355", lastDonated: "১ মাস আগে", available: false, privacy: false, verified: true },
+    { id: "d4", name: "নুসরাত জাহান", group: "AB+", district: "Sylhet", area: "Zindabazar", phone: "01612349876", lastDonated: "৫ মাস আগে", available: true, privacy: true, verified: true },
+    { id: "d5", name: "আরিফুল ইসলাম", group: "O-", district: "Khulna", area: "Sonadanga", phone: "01511445566", lastDonated: "কখনো না", available: true, privacy: true, verified: true }
+  ],
+  services: [
+    { id: "s1", name: "মোঃ কামাল হোসেন", category: "Electrician", district: "Dhaka", area: "Dhanmondi", phone: "01722334455", exp: "৮ বছর", fee: "৳৩০০ ভিজিট", rating: 4.8, bio: "বাসা-বাড়ি ও অফিসের সকল ইলেকট্রিক্যাল ওয়্যারিং, ফ্যান, এসি ও আইপিএস সার্ভিস।", verified: true },
+    { id: "s2", name: "আব্দুল করিম", category: "Plumber", district: "Dhaka", area: "Uttara", phone: "01822334455", exp: "৬ বছর", fee: "৳৩৫০ ভিজিট", rating: 4.6, bio: "পানির ট্যাংক, পাইপ ফিটিং, মোটর ও বাথরুম স্যানিটারি কাজ।", verified: true },
+    { id: "s3", name: "সুমন টেক", category: "Computer Technician", district: "Chattogram", area: "Agrabad", phone: "01922334455", exp: "৫ বছর", fee: "৳৪০০ ভিজিট", rating: 4.9, bio: "ল্যাপটপ, ডেস্কটপ হার্ডওয়্যার সার্ভিসিং ও উইন্ডোজ সেটআপ।", verified: true },
+    { id: "s4", name: "জাহিদুল ইসলাম", category: "Mechanic", district: "Gazipur", area: "Tongi", phone: "01622334455", exp: "১০ বছর", fee: "৳৫০০ ভিজিট", rating: 4.7, bio: "মোটরসাইকেল ও গাড়ির ইঞ্জিন টিউনিং ও ইমার্জেন্সি রিপেয়ার।", verified: true },
+    { id: "s5", name: "ফারহানা আক্তার", category: "Private Tutor", district: "Sylhet", area: "Amberkhana", phone: "01755667788", exp: "৪ বছর", fee: "৳৪০০০/মাস", rating: 4.9, bio: "SSC ও HSC বিজ্ঞান, গণিত ও ইংরেজি প্রাইভেট পড়ানো হয়।", verified: true }
+  ],
+  eduNotes: [
+    { id: "e1", cat: "SSC", title: "SSC পদার্থবিজ্ঞান: গতি ও বল সূত্রাবলী", content: "১. গতির প্রথম সূত্র: v = u + at\n২. সরণ: s = ut + ½at²\n৩. শেষ বেগ: v² = u² + 2as\n৪. নিউটনের দ্বিতীয় সূত্র: F = ma\n৫. ভরবেগের সংরক্ষণ সূত্র: m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂" },
+    { id: "e2", cat: "HSC", title: "HSC রসায়ন: জৈব যৌগের নামকরণ (IUPAC)", content: "• অ্যালকেন (-ane): CₙH₂ₙ₊₂\n• অ্যালকিন (-ene): CₙH₂ₙ\n• অ্যালকাইন (-yne): CₙH₂ₙ₋₂\n• কার্যকরী মূলক: -OH (অ্যালকোহল), -CHO (অ্যালডিহাইড), -COOH (কার্বক্সিলিক এসিড)।" },
+    { id: "e3", cat: "English", title: "English Grammar: Right Form of Verbs", content: "1. Universal truth / habitual fact takes Present Indefinite.\n2. After 'since' (present), use Past Indefinite.\n3. 'Each', 'Every', 'Everyone', 'Nobody' always take a singular verb.\n4. After 'It is time / It is high time' + subject, use V2 (past form)." },
+    { id: "e4", cat: "ICT", title: "ICT অধ্যায় ৩: সংখ্যা পদ্ধতি ও লজিক গেট", content: "• বাইনারি বেজ ২ (0,1)\n• অক্টাল বেজ ৮ (0-7)\n• ডেসিমেল বেজ ১০ (0-9)\n• হেক্সাডেসিমেল বেজ ১৬ (0-9, A-F)\nমৌলিক গেট ৩টি: AND, OR, NOT এবং সার্বজনীন গেট ২টি: NAND, NOR।" },
+    { id: "e5", cat: "Science", title: "সাধারণ বিজ্ঞান: ভিটামিন ও অভাবজনিত রোগ", content: "• ভিটামিন A: রাতকানা রোগ\n• ভিটামিন B1: বেরিবেরি\n• ভিটামিন C: স্কার্ভি\n• ভিটামিন D: রিকেটস\n• আয়রন: রক্তশূন্যতা (অ্যানিমিয়া)" }
+  ],
+  quizzes: [
+    { id: "q1", cat: "ICT", q: "বাইনারি সংখ্যা পদ্ধতির বেজ (Base) কত?", opts: ["২", "৮", "১০", "১৬"], ans: 0 },
+    { id: "q2", cat: "Science", q: "পানির রাসায়নিক সংকেত কী?", opts: ["CO₂", "H₂O", "O₂", "NaCl"], ans: 1 },
+    { id: "q3", cat: "English", q: "Choose the correct sentence:", opts: ["He go to school", "He goes to school", "He going to school", "He gone to school"], ans: 1 },
+    { id: "q4", cat: "SSC", q: "বলের এসআই (SI) একক কী?", opts: ["জুল", "ওয়াট", "নিউটন", "প্যাসকেল"], ans: 2 }
+  ],
+  emergency: [
+    { name: "জাতীয় জরুরি সেবা (পুলিশ, ফায়ার, অ্যাম্বুলেন্স)", num: "999", type: "National", dist: "All" },
+    { name: "স্বাস্থ্য বাতায়ন (২৪/৭ টেলিমেডিসিন ও অ্যাম্বুলেন্স)", num: "16263", type: "Hospital", dist: "All" },
+    { name: "ফায়ার সার্ভিস ও সিভিল ডিফেন্স হটলাইন", num: "16163", type: "Fire", dist: "All" },
+    { name: "নারী ও শিশু নির্যাতন প্রতিরোধ হেল্পলাইন", num: "109", type: "Police", dist: "All" },
+    { name: "ঢাকা মেডিকেল কলেজ হাসপাতাল (DMCH)", num: "0255165088", type: "Hospital", dist: "Dhaka" },
+    { name: "ডিএমপি পুলিশ কন্ট্রোল রুম (ঢাকা)", num: "01320039999", type: "Police", dist: "Dhaka" },
+    { name: "ফায়ার সার্ভিস সদর দপ্তর (সিদ্দিকবাজার, ঢাকা)", num: "02223355555", type: "Fire", dist: "Dhaka" },
+    { name: "চট্টগ্রাম মেডিকেল কলেজ হাসপাতাল (CMCH)", num: "031619597", type: "Hospital", dist: "Chattogram" },
+    { name: "সিলেট এমএজি ওসমানী মেডিকেল কলেজ", num: "0821713667", type: "Hospital", dist: "Sylhet" }
+  ],
+  notifications: [
+    { id: "n1", title: "NeedNow-তে স্বাগতম!", body: "অফলাইনেও সেভ করা নোট এবং জরুরি নম্বর ব্যবহার করতে পারবেন।", time: "এখনই" },
+    { id: "n2", title: "জরুরি রক্তের প্রয়োজন", body: "ঢাকা মেডিকেলে O+ রক্তের প্রয়োজন। রক্তদাতা বিভাগে দেখুন।", time: "১ ঘণ্টা আগে" }
+  ],
+  savedItems: [],
+  reports: [],
+  syncQueue: []
+};
+
+/* =========================================================
+   3. LOCAL STORAGE & CLOUD DATABASE INTEGRATION MODULE
+   ========================================================= */
+// Free-tier Firebase Firestore Config (Add your projectId to activate live cloud sync)
+const CLOUD_CONFIG = {
+  projectId: "", // e.g. "neednow-bd-app" (Free Spark Plan, no paid API key needed)
+  enabled: function() { return Boolean(this.projectId && this.projectId.trim().length > 0); }
+};
+
+const CloudDB = {
+  async pushAction(item) {
+    if (!CLOUD_CONFIG.enabled()) return false;
+    const url = `https://firestore.googleapis.com/v1/projects/${CLOUD_CONFIG.projectId}/databases/(default)/documents/${item.collection}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: this.toFirestoreFields(item.payload) })
+    });
+    return res.ok;
+  },
+  toFirestoreFields(obj) {
+    const fields = {};
+    for (const [k, v] of Object.entries(obj)) {
+      if (typeof v === "boolean") fields[k] = { booleanValue: v };
+      else if (typeof v === "number") fields[k] = { doubleValue: v };
+      else fields[k] = { stringValue: String(v ?? "") };
+    }
+    return fields;
+  }
+};
+
+let db = loadDB();
+let currentTab = "home";
+let filters = {
+  bloodGroup: "All", bloodDist: "All", bloodLoc: "",
+  serviceCat: "All", serviceDist: "All", serviceQuery: "",
+  eduCat: "All", eduQuery: "",
+  emergType: "All", emergQuery: ""
+};
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem("neednow_db_v2");
+    if (!raw) {
+      localStorage.setItem("neednow_db_v2", JSON.stringify(DEFAULT_DB));
+      return JSON.parse(JSON.stringify(DEFAULT_DB));
+    }
+    return JSON.parse(raw);
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULT_DB));
+  }
+}
+
+function saveDB() {
+  localStorage.setItem("neednow_db_v2", JSON.stringify(db));
+  updateSyncBar();
+}
+
+function isOnline() {
+  return navigator.onLine && !db.simulateOffline;
+}
+
+async function queueAction(collection, payload) {
+  const item = { id: Date.now(), collection, payload, time: new Date().toLocaleTimeString() };
+  if (isOnline()) {
+    try {
+      if (CLOUD_CONFIG.enabled()) {
+        await CloudDB.pushAction(item);
+        showToast(db.lang === "bn" ? "ক্লাউডে সিঙ্ক হয়েছে ✓" : "Synced to cloud ✓");
+      } else {
+        showToast(db.lang === "bn" ? "লোকাল স্টোরেজে সেভ হয়েছে ✓" : "Saved locally ✓");
+      }
+    } catch (err) {
+      db.syncQueue.push(item);
+      saveDB();
+    }
+  } else {
+    db.syncQueue.push(item);
+    saveDB();
+    showToast(db.lang === "bn" ? "অফলাইনে সেভ হয়েছে। নেট এলে সিঙ্ক হবে।" : "Saved offline. Will sync when online.");
+  }
+}
+
+async function syncNow() {
+  if (!isOnline()) {
+    showToast(db.lang === "bn" ? "আপনি এখন অফলাইনে আছেন!" : "You are currently offline!");
+    return;
+  }
+  if (db.syncQueue.length === 0) {
+    showToast(db.lang === "bn" ? "সব তথ্য আপডেট আছে ✓" : "Everything is up to date ✓");
+    return;
+  }
+  if (CLOUD_CONFIG.enabled()) {
+    const remaining = [];
+    for (const item of db.syncQueue) {
+      try {
+        const ok = await CloudDB.pushAction(item);
+        if (!ok) remaining.push(item);
+      } catch { remaining.push(item); }
+    }
+    db.syncQueue = remaining;
+  } else {
+    db.syncQueue = [];
+  }
+  saveDB();
+  showToast(db.lang === "bn" ? "সিঙ্ক সম্পন্ন হয়েছে ✓" : "Sync completed ✓");
+}
+
+window.addEventListener("online", () => { updateSyncBar(); syncNow(); });
+window.addEventListener("offline", updateSyncBar);
+
+/* =========================================================
+   4. UTILITIES & I18N HELPERS
+   ========================================================= */
+function t(key) { return (i18n[db.lang] && i18n[db.lang][key]) || key; }
+
+function esc(str) {
+  return String(str || "").replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+}
+
+function maskPhone(phone) {
+  if (!phone || phone.length < 7) return phone;
+  return phone.slice(0, 3) + "XX-XXXX" + phone.slice(-2);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast(db.lang === "bn" ? `কপি করা হয়েছে: ${text}` : `Copied: ${text}`);
+    });
+  } else {
+    showToast(text);
+  }
+}
+
+function toggleLang() {
+  db.lang = db.lang === "bn" ? "en" : "bn";
+  saveDB();
+  applyI18nStatic();
+  render();
+}
+
+function applyI18nStatic() {
+  document.getElementById("lang-toggle").innerText = db.lang === "bn" ? "EN" : "বাংলা";
+  document.getElementById("hdr-subtitle").innerText = t("subtitle");
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    el.innerText = t(el.getAttribute("data-i18n"));
+  });
+  updateSyncBar();
+}
+
+function updateSyncBar() {
+  const bar = document.getElementById("sync-bar");
+  const txt = document.getElementById("sync-status-text");
+  const q = document.getElementById("sync-queue-count");
+  if (isOnline()) {
+    bar.classList.remove("offline");
+    txt.innerText = t("online");
+  } else {
+    bar.classList.add("offline");
+    txt.innerText = t("offline");
+  }
+  q.innerText = db.syncQueue.length > 0 ? `${db.syncQueue.length} ${t("pending")}` : t("sync_btn");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.innerText = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function openModal(title, html) {
+  document.getElementById("modal-title").innerText = title;
+  document.getElementById("modal-body").innerHTML = html;
+  document.getElementById("modal-backdrop").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("modal-backdrop").classList.remove("open");
+}
+
+/* =========================================================
+   5. NAVIGATION & ROUTER
+   ========================================================= */
+function navigate(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".nav-item").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === tab);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  render();
+}
+
+function render() {
+  const view = document.getElementById("app-view");
+  if (currentTab === "home") view.innerHTML = renderHome();
+  else if (currentTab === "blood") view.innerHTML = renderBlood();
+  else if (currentTab === "services") view.innerHTML = renderServices();
+  else if (currentTab === "edu") view.innerHTML = renderEdu();
+  else if (currentTab === "emergency") view.innerHTML = renderEmergency();
+  else if (currentTab === "profile") view.innerHTML = renderProfile();
+  else if (currentTab === "admin") view.innerHTML = renderAdmin();
+}
+
+/* =========================================================
+   6. HOME SCREEN (PRESERVED DESIGN)
+   ========================================================= */
+function renderHome() {
+  const userName = db.currentUser ? esc(db.currentUser.name) : t("guest");
+  return `
+    <div style="margin-bottom:12px;">
+      <p style="font-size:13px; color:var(--text-muted);">${t("welcome")}</p>
+      <h2 style="font-size:20px; font-weight:800;">${userName} 👋</h2>
+    </div>
+
+    <div class="search-box">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" id="global-search" placeholder="${t("search_ph")}" oninput="handleGlobalSearch(this.value)" />
+    </div>
+    <div id="global-search-results"></div>
+
+    <div class="sos-banner">
+      <div>
+        <div style="font-weight:800; font-size:15px;">🚨 ${t("sos_title")}</div>
+        <div style="font-size:12px; opacity:0.9;">${t("sos_sub")}</div>
+      </div>
+      <a href="tel:999" class="sos-btn">${t("call_now")}</a>
+    </div>
+
+    <div class="grid-2">
+      <div class="feature-card" onclick="navigate('blood')">
+        <div class="feature-icon" style="background:#FFEBEE; color:#D32F2F;">🩸</div>
+        <div>
+          <h3>${t("blood_title")}</h3>
+          <p>${t("blood_desc")}</p>
+        </div>
+      </div>
+      <div class="feature-card" onclick="navigate('services')">
+        <div class="feature-icon" style="background:#E3F2FD; color:#1565C0;">🛠️</div>
+        <div>
+          <h3>${t("service_title")}</h3>
+          <p>${t("service_desc")}</p>
+        </div>
+      </div>
+      <div class="feature-card" onclick="navigate('edu')">
+        <div class="feature-icon" style="background:#E8F5E9; color:#2E7D32;">📚</div>
+        <div>
+          <h3>${t("edu_title")}</h3>
+          <p>${t("edu_desc")}</p>
+        </div>
+      </div>
+      <div class="feature-card" onclick="navigate('emergency')">
+        <div class="feature-icon" style="background:#FFF3E0; color:#ED6C02;">🚑</div>
+        <div>
+          <h3>${t("emerg_title")}</h3>
+          <p>${t("emerg_desc")}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>⚡ ${db.lang==="bn" ? "দ্রুত তথ্য" : "Quick Stats"}</span>
+      </div>
+      <div style="display:flex; justify-content:space-around; text-align:center;">
+        <div><strong style="color:var(--danger); font-size:18px;">${db.donors.length}</strong><div style="font-size:11px; color:var(--text-muted);">${db.lang==="bn"?"রক্তদাতা":"Donors"}</div></div>
+        <div><strong style="color:var(--primary); font-size:18px;">${db.services.length}</strong><div style="font-size:11px; color:var(--text-muted);">${db.lang==="bn"?"সেবা প্রদানকারী":"Providers"}</div></div>
+        <div><strong style="color:var(--success); font-size:18px;">${db.eduNotes.length}</strong><div style="font-size:11px; color:var(--text-muted);">${db.lang==="bn"?"শিক্ষা নোট":"Edu Notes"}</div></div>
+      </div>
+    </div>
+  `;
+}
+
+function handleGlobalSearch(q) {
+  const box = document.getElementById("global-search-results");
+  q = q.trim().toLowerCase();
+  if (!q) { box.innerHTML = ""; return; }
+  const dMatches = db.donors.filter(d => d.name.toLowerCase().includes(q) || d.group.toLowerCase().includes(q) || d.district.toLowerCase().includes(q) || d.area.toLowerCase().includes(q));
+  const sMatches = db.services.filter(s => s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q) || s.district.toLowerCase().includes(q) || s.area.toLowerCase().includes(q));
+  const eMatches = db.eduNotes.filter(e => e.title.toLowerCase().includes(q) || e.cat.toLowerCase().includes(q));
+  const emMatches = db.emergency.filter(em => em.name.toLowerCase().includes(q) || em.num.includes(q));
+
+  let html = `<div class="card" style="background:var(--primary-soft);">`;
+  if (!dMatches.length && !sMatches.length && !eMatches.length && !emMatches.length) {
+    html += `<p style="font-size:13px;">${db.lang==="bn"?"কোনো তথ্য পাওয়া যায়নি":"No results found"}</p>`;
+  } else {
+    dMatches.slice(0,2).forEach(d => html += `<div style="padding:6px 0; border-bottom:1px solid #cbd5e1; cursor:pointer;" onclick="openDonorProfile('${d.id}')">🩸 <b>${esc(d.name)}</b> (${d.group}) - ${d.area}, ${d.district}</div>`);
+    sMatches.slice(0,2).forEach(s => html += `<div style="padding:6px 0; border-bottom:1px solid #cbd5e1; cursor:pointer;" onclick="openServiceProfile('${s.id}')">🛠️ <b>${esc(s.name)}</b> (${s.category}) - ${s.district}</div>`);
+    eMatches.slice(0,2).forEach(e => html += `<div style="padding:6px 0; border-bottom:1px solid #cbd5e1; cursor:pointer;" onclick="openNoteModal('${e.id}')">📚 <b>${esc(e.title)}</b></div>`);
+    emMatches.slice(0,2).forEach(em => html += `<div style="padding:6px 0; cursor:pointer;" onclick="navigate('emergency')">🚑 <b>${esc(em.name)}</b> (${em.num})</div>`);
+  }
+  html += `</div>`;
+  box.innerHTML = html;
+}
+
+/* =========================================================
+   7. BLOOD DONOR FINDER (GROUP, DISTRICT + LOCATION, PROFILE)
+   ========================================================= */
+function renderBlood() {
+  const groups = ["All", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+  const locQ = filters.bloodLoc.trim().toLowerCase();
+  const list = db.donors.filter(d =>
+    (filters.bloodGroup === "All" || d.group === filters.bloodGroup) &&
+    (filters.bloodDist === "All" || d.district === filters.bloodDist) &&
+    (!locQ || d.area.toLowerCase().includes(locQ) || d.district.toLowerCase().includes(locQ) || d.name.toLowerCase().includes(locQ))
+  );
+
+  return `
+    <div class="section-title">
+      <span>🩸 ${t("blood_title")}</span>
+      <button class="btn btn-primary btn-sm" onclick="openDonorForm()">${t("reg_donor")}</button>
+    </div>
+
+    <div class="chip-row">
+      ${groups.map(g => `<button class="chip ${filters.bloodGroup===g?'active':''}" onclick="filters.bloodGroup='${g}'; render();">${g === "All" && db.lang==="bn" ? "সকল" : g}</button>`).join("")}
+    </div>
+
+    <div class="form-row-2">
+      <select class="form-control" onchange="filters.bloodDist=this.value; render();">
+        <option value="All">${db.lang==="bn"?"সকল জেলা":"All Districts"}</option>
+        ${DISTRICTS.map(d => `<option value="${d}" ${filters.bloodDist===d?'selected':''}>${d}</option>`).join("")}
+      </select>
+      <input class="form-control" type="text" value="${esc(filters.bloodLoc)}" placeholder="${db.lang==="bn"?"এলাকা/উপজেলা খুঁজুন...":"Search area..."}" oninput="filters.bloodLoc=this.value; renderBloodList();" />
+    </div>
+
+    <div id="blood-list-container">${renderBloodCards(list)}</div>
+  `;
+}
+
+function renderBloodList() {
+  const locQ = filters.bloodLoc.trim().toLowerCase();
+  const list = db.donors.filter(d =>
+    (filters.bloodGroup === "All" || d.group === filters.bloodGroup) &&
+    (filters.bloodDist === "All" || d.district === filters.bloodDist) &&
+    (!locQ || d.area.toLowerCase().includes(locQ) || d.district.toLowerCase().includes(locQ) || d.name.toLowerCase().includes(locQ))
+  );
+  document.getElementById("blood-list-container").innerHTML = renderBloodCards(list);
+}
+
+function renderBloodCards(list) {
+  if (list.length === 0) return `<div class="card" style="text-align:center; color:var(--text-muted);">${db.lang==="bn"?"কোনো রক্তদাতা পাওয়া যায়নি":"No donors found"}</div>`;
+  return list.map(d => `
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; cursor:pointer;" onclick="openDonorProfile('${d.id}')">
+        <div>
+          <h4 style="font-size:15px;">${esc(d.name)} ${d.verified?'✅':''}</h4>
+          <p style="font-size:12px; color:var(--text-muted);">📍 ${esc(d.area)}, ${esc(d.district)}</p>
+        </div>
+        <span class="badge badge-red" style="font-size:14px;">${esc(d.group)}</span>
+      </div>
+      <div style="margin:10px 0; display:flex; align-items:center; justify-content:space-between;">
+        <span class="badge ${d.available?'badge-green':'badge-orange'}">${d.available ? t("available") : t("unavailable")}</span>
+        <span style="font-size:13px; font-weight:600;" id="phone-${d.id}">${d.privacy ? maskPhone(d.phone) : esc(d.phone)}</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="openDonorProfile('${d.id}')">👤 ${t("view_profile")}</button>
+        <a href="tel:${esc(d.phone)}" class="btn btn-primary btn-sm" style="flex:1;">📞 ${t("call")}</a>
+        <a href="sms:${esc(d.phone)}?body=${encodeURIComponent('জরুরি রক্তের প্রয়োজন ('+d.group+') - NeedNow')}" class="btn btn-outline btn-sm">💬 ${t("sms")}</a>
+        <button class="btn btn-danger btn-sm" onclick="openReportModal('donor','${d.id}','${esc(d.name)}')">🚩</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openDonorProfile(id) {
+  const d = db.donors.find(x => x.id === id);
+  if (!d) return;
+  openModal("🩸 " + (db.lang==="bn"?"রক্তদাতার প্রোফাইল":"Donor Profile"), `
+    <div style="text-align:center; margin-bottom:14px;">
+      <div style="width:56px; height:56px; border-radius:50%; background:var(--danger-soft); color:var(--danger); display:grid; place-items:center; font-size:20px; font-weight:800; margin:0 auto 8px;">${esc(d.group)}</div>
+      <h3>${esc(d.name)} ${d.verified?'✅':''}</h3>
+      <p style="font-size:13px; color:var(--text-muted);">📍 ${esc(d.area)}, ${esc(d.district)}</p>
+      <span class="badge ${d.available?'badge-green':'badge-orange'}" style="margin-top:6px;">${d.available ? t("available") : t("unavailable")}</span>
+    </div>
+    <div class="card" style="background:var(--bg);">
+      <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+        <span style="color:var(--text-muted);">${db.lang==="bn"?"সর্বশেষ রক্তদান:":"Last Donated:"}</span>
+        <b>${esc(d.lastDonated || "N/A")}</b>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:13px;">
+        <span style="color:var(--text-muted);">${db.lang==="bn"?"মোবাইল নম্বর:":"Phone:"}</span>
+        <b>${esc(d.phone)}</b>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+      <a href="tel:${esc(d.phone)}" class="btn btn-primary">📞 ${t("call")}</a>
+      <a href="sms:${esc(d.phone)}?body=${encodeURIComponent('জরুরি রক্তের প্রয়োজন ('+d.group+') - NeedNow')}" class="btn btn-outline">💬 ${t("sms")}</a>
+      <button class="btn btn-outline" onclick="copyText('${esc(d.phone)}')">📋 ${t("copy")}</button>
+      <button class="btn btn-success" onclick="saveItem('donor','${d.id}','🩸 ${esc(d.name)} (${esc(d.group)})')">🔖 ${t("save_offline")}</button>
+    </div>
+  `);
+}
+
+function openDonorForm() {
+  openModal(t("reg_donor"), `
+    <form onsubmit="submitDonor(event)">
+      <div class="form-group"><label>${db.lang==="bn"?"পূর্ণ নাম":"Full Name"}</label><input class="form-control" id="d-name" required /></div>
+      <div class="form-row-2">
+        <div class="form-group"><label>${db.lang==="bn"?"রক্তের গ্রুপ":"Blood Group"}</label>
+          <select class="form-control" id="d-group">${["A+","A-","B+","B-","AB+","AB-","O+","O-"].map(g=>`<option>${g}</option>`).join("")}</select>
+        </div>
+        <div class="form-group"><label>${db.lang==="bn"?"জেলা":"District"}</label>
+          <select class="form-control" id="d-dist">${DISTRICTS.map(d=>`<option>${d}</option>`).join("")}</select>
+        </div>
+      </div>
+      <div class="form-group"><label>${db.lang==="bn"?"এলাকা / উপজেলা":"Area / Upazila"}</label><input class="form-control" id="d-area" required /></div>
+      <div class="form-group"><label>${db.lang==="bn"?"মোবাইল নম্বর":"Phone Number"}</label><input class="form-control" id="d-phone" type="tel" pattern="[0-9+]{11,14}" placeholder="017XXXXXXXX" required /></div>
+      <div class="form-group"><label>${db.lang==="bn"?"সর্বশেষ রক্তদান (ঐচ্ছিক)":"Last Donated (Optional)"}</label><input class="form-control" id="d-last" placeholder="যেমন: ৪ মাস আগে" /></div>
+      <div class="form-group"><label><input type="checkbox" id="d-priv" checked /> ${db.lang==="bn"?"গোপনীয়তা: কার্ডে নম্বর আংশিক লুকানো থাকবে":"Privacy: Mask phone number on list"}</label></div>
+      <button class="btn btn-primary btn-block" type="submit">${db.lang==="bn"?"নিবন্ধন সম্পন্ন করুন":"Submit Registration"}</button>
+    </form>
+  `);
+}
+
+function submitDonor(e) {
+  e.preventDefault();
+  const newDonor = {
+    id: "d" + Date.now(),
+    name: document.getElementById("d-name").value.trim(),
+    group: document.getElementById("d-group").value,
+    district: document.getElementById("d-dist").value,
+    area: document.getElementById("d-area").value.trim(),
+    phone: document.getElementById("d-phone").value.trim(),
+    lastDonated: document.getElementById("d-last").value.trim() || "জানা নেই",
+    available: true,
+    privacy: document.getElementById("d-priv").checked,
+    verified: false
+  };
+  db.donors.unshift(newDonor);
+  saveDB();
+  queueAction("donors", newDonor);
+  closeModal();
+  render();
+}
+
+/* =========================================================
+   8. LOCAL SERVICE FINDER (SEARCH, FILTER, PROFILE, REG)
+   ========================================================= */
+function renderServices() {
+  const q = filters.serviceQuery.trim().toLowerCase();
+  const list = db.services.filter(s =>
+    (filters.serviceCat === "All" || s.category === filters.serviceCat) &&
+    (filters.serviceDist === "All" || s.district === filters.serviceDist) &&
+    (!q || s.name.toLowerCase().includes(q) || s.area.toLowerCase().includes(q) || s.bio.toLowerCase().includes(q) || s.category.toLowerCase().includes(q))
+  );
+
+  return `
+    <div class="section-title">
+      <span>🛠️ ${t("service_title")}</span>
+      <button class="btn btn-primary btn-sm" onclick="openServiceForm()">${t("reg_service")}</button>
+    </div>
+
+    <div class="chip-row">
+      ${SERVICE_CATS.map(c => `<button class="chip ${filters.serviceCat===c.id?'active':''}" onclick="filters.serviceCat='${c.id}'; render();">${db.lang==="bn"?c.bn:c.en}</button>`).join("")}
+    </div>
+
+    <div class="form-row-2">
+      <select class="form-control" onchange="filters.serviceDist=this.value; render();">
+        <option value="All">${db.lang==="bn"?"সকল জেলা":"All Districts"}</option>
+        ${DISTRICTS.map(d => `<option value="${d}" ${filters.serviceDist===d?'selected':''}>${d}</option>`).join("")}
+      </select>
+      <input class="form-control" type="text" value="${esc(filters.serviceQuery)}" placeholder="${db.lang==="bn"?"নাম বা এলাকা খুঁজুন...":"Search name/area..."}" oninput="filters.serviceQuery=this.value; renderServiceList();" />
+    </div>
+
+    <div id="service-list-container">${renderServiceCards(list)}</div>
+  `;
+}
+
+function renderServiceList() {
+  const q = filters.serviceQuery.trim().toLowerCase();
+  const list = db.services.filter(s =>
+    (filters.serviceCat === "All" || s.category === filters.serviceCat) &&
+    (filters.serviceDist === "All" || s.district === filters.serviceDist) &&
+    (!q || s.name.toLowerCase().includes(q) || s.area.toLowerCase().includes(q) || s.bio.toLowerCase().includes(q) || s.category.toLowerCase().includes(q))
+  );
+  document.getElementById("service-list-container").innerHTML = renderServiceCards(list);
+}
+
+function renderServiceCards(list) {
+  if (list.length === 0) return `<div class="card" style="text-align:center; color:var(--text-muted);">${db.lang==="bn"?"কোনো সেবা প্রদানকারী পাওয়া যায়নি":"No service providers found"}</div>`;
+  return list.map(s => `
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; cursor:pointer;" onclick="openServiceProfile('${s.id}')">
+        <div>
+          <span class="badge badge-blue">${esc(s.category)}</span>
+          <h4 style="font-size:15px; margin-top:4px;">${esc(s.name)} ${s.verified?'✅':''}</h4>
+          <p style="font-size:12px; color:var(--text-muted);">📍 ${esc(s.area)}, ${esc(s.district)} • ⭐ ${s.rating}</p>
+        </div>
+        <span style="font-weight:700; color:var(--primary); font-size:13px;">${esc(s.fee)}</span>
+      </div>
+      <p style="font-size:13px; margin:8px 0; color:var(--text);">${esc(s.bio)}</p>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="openServiceProfile('${s.id}')">👤 ${t("view_profile")}</button>
+        <a href="tel:${esc(s.phone)}" class="btn btn-primary btn-sm" style="flex:1;">📞 ${t("call")}</a>
+        <button class="btn btn-outline btn-sm" onclick="saveItem('service','${s.id}','🛠️ ${esc(s.name)} (${esc(s.category)})')">🔖</button>
+        <button class="btn btn-danger btn-sm" onclick="openReportModal('service','${s.id}','${esc(s.name)}')">🚩</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openServiceProfile(id) {
+  const s = db.services.find(x => x.id === id);
+  if (!s) return;
+  openModal("🛠️ " + esc(s.name), `
+    <div style="margin-bottom:12px;">
+      <span class="badge badge-blue">${esc(s.category)}</span>
+      <h3 style="margin-top:6px;">${esc(s.name)} ${s.verified?'✅':''}</h3>
+      <p style="font-size:13px; color:var(--text-muted);">📍 ${esc(s.area)}, ${esc(s.district)}</p>
+    </div>
+    <div class="card" style="background:var(--bg); font-size:13px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span>${db.lang==="bn"?"অভিজ্ঞতা:":"Experience:"}</span><b>${esc(s.exp || "N/A")}</b></div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span>${db.lang==="bn"?"ভিজিট/ফি:":"Fee:"}</span><b>${esc(s.fee)}</b></div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span>${db.lang==="bn"?"রেটিং:":"Rating:"}</span><b>⭐ ${s.rating}</b></div>
+      <div style="display:flex; justify-content:space-between;"><span>${db.lang==="bn"?"মোবাইল:":"Phone:"}</span><b>${esc(s.phone)}</b></div>
+    </div>
+    <p style="font-size:13px; line-height:1.5; margin-bottom:14px;">${esc(s.bio)}</p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <a href="tel:${esc(s.phone)}" class="btn btn-primary">📞 ${t("call")}</a>
+      <a href="sms:${esc(s.phone)}" class="btn btn-outline">💬 ${t("sms")}</a>
+      <button class="btn btn-outline" onclick="copyText('${esc(s.phone)}')">📋 ${t("copy")}</button>
+      <button class="btn btn-success" onclick="saveItem('service','${s.id}','🛠️ ${esc(s.name)} (${esc(s.category)})')">🔖 ${t("save_offline")}</button>
+    </div>
+  `);
+}
+
+function openServiceForm() {
+  openModal(t("reg_service"), `
+    <form onsubmit="submitService(event)">
+      <div class="form-group"><label>${db.lang==="bn"?"নাম / প্রতিষ্ঠানের নাম":"Name / Business"}</label><input class="form-control" id="s-name" required /></div>
+      <div class="form-row-2">
+        <div class="form-group"><label>${db.lang==="bn"?"ক্যাটাগরি":"Category"}</label>
+          <select class="form-control" id="s-cat">
+            <option value="Electrician">ইলেকট্রিশিয়ান (Electrician)</option>
+            <option value="Plumber">প্লাম্বার (Plumber)</option>
+            <option value="Mechanic">মেকানিক (Mechanic)</option>
+            <option value="Computer Technician">কম্পিউটার টেকনিশিয়ান</option>
+            <option value="Private Tutor">প্রাইভেট টিউটর</option>
+          </select>
+        </div>
+        <div class="form-group"><label>${db.lang==="bn"?"জেলা":"District"}</label><select class="form-control" id="s-dist">${DISTRICTS.map(d=>`<option>${d}</option>`).join("")}</select></div>
+      </div>
+      <div class="form-group"><label>${db.lang==="bn"?"এলাকা":"Area"}</label><input class="form-control" id="s-area" required /></div>
+      <div class="form-row-2">
+        <div class="form-group"><label>${db.lang==="bn"?"মোবাইল":"Phone"}</label><input class="form-control" id="s-phone" type="tel" required /></div>
+        <div class="form-group"><label>${db.lang==="bn"?"ফি (যেমন: ৳৩০০)":"Fee (e.g. ৳300)"}</label><input class="form-control" id="s-fee" required /></div>
+      </div>
+      <div class="form-group"><label>${db.lang==="bn"?"অভিজ্ঞতা (যেমন: ৫ বছর)":"Experience"}</label><input class="form-control" id="s-exp" required /></div>
+      <div class="form-group"><label>${db.lang==="bn"?"সেবার বিবরণ":"Short Bio"}</label><textarea class="form-control" id="s-bio" required></textarea></div>
+      <button class="btn btn-primary btn-block" type="submit">${db.lang==="bn"?"নিবন্ধন করুন":"Register Service"}</button>
+    </form>
+  `);
+}
+
+function submitService(e) {
+  e.preventDefault();
+  const item = {
+    id: "s" + Date.now(),
+    name: document.getElementById("s-name").value.trim(),
+    category: document.getElementById("s-cat").value,
+    district: document.getElementById("s-dist").value,
+    area: document.getElementById("s-area").value.trim(),
+    phone: document.getElementById("s-phone").value.trim(),
+    fee: document.getElementById("s-fee").value.trim(),
+    exp: document.getElementById("s-exp").value.trim(),
+    bio: document.getElementById("s-bio").value.trim(),
+    rating: 5.0,
+    verified: false
+  };
+  db.services.unshift(item);
+  saveDB();
+  queueAction("services", item);
+  closeModal();
+  render();
+}
+
+/* =========================================================
+   9. EDUCATION CENTER (NOTES, READER, OFFLINE SAVE, QUIZZES)
+   ========================================================= */
+function renderEdu() {
+  const cats = ["All", "SSC", "HSC", "English", "ICT", "Science", "Offline Saved"];
+  const q = filters.eduQuery.trim().toLowerCase();
+  let list = db.eduNotes;
+  if (filters.eduCat === "Offline Saved") {
+    const savedIds = db.savedItems.filter(x => x.type === "note").map(x => x.refId);
+    list = db.eduNotes.filter(n => savedIds.includes(n.id));
+  } else if (filters.eduCat !== "All") {
+    list = db.eduNotes.filter(n => n.cat === filters.eduCat);
+  }
+  if (q) list = list.filter(n => n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q));
+
+  return `
+    <div class="section-title">
+      <span>📚 ${t("edu_title")}</span>
+      <button class="btn btn-primary btn-sm" onclick="startQuiz()">📝 ${t("take_quiz")}</button>
+    </div>
+
+    <div class="chip-row">
+      ${cats.map(c => `<button class="chip ${filters.eduCat===c?'active':''}" onclick="filters.eduCat='${c}'; render();">${c==="Offline Saved"&&db.lang==="bn"?"অফলাইন সেভ":c==="All"&&db.lang==="bn"?"সকল":c}</button>`).join("")}
+    </div>
+
+    <div class="search-box">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" value="${esc(filters.eduQuery)}" placeholder="${db.lang==="bn"?"নোট বা বিষয় খুঁজুন...":"Search notes..."}" oninput="filters.eduQuery=this.value; renderEduList();" />
+    </div>
+
+    <div id="edu-list-container">${renderEduCards(list)}</div>
+  `;
+}
+
+function renderEduList() {
+  const q = filters.eduQuery.trim().toLowerCase();
+  let list = db.eduNotes;
+  if (filters.eduCat === "Offline Saved") {
+    const savedIds = db.savedItems.filter(x => x.type === "note").map(x => x.refId);
+    list = db.eduNotes.filter(n => savedIds.includes(n.id));
+  } else if (filters.eduCat !== "All") {
+    list = db.eduNotes.filter(n => n.cat === filters.eduCat);
+  }
+  if (q) list = list.filter(n => n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q));
+  document.getElementById("edu-list-container").innerHTML = renderEduCards(list);
+}
+
+function renderEduCards(list) {
+  if (list.length === 0) return `<div class="card" style="text-align:center; color:var(--text-muted);">${db.lang==="bn"?"কোনো নোট পাওয়া যায়নি":"No notes found"}</div>`;
+  return list.map(n => {
+    const isSaved = db.savedItems.some(x => x.type === "note" && x.refId === n.id);
+    return `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span class="badge badge-green">${esc(n.cat)}</span>
+          <button class="btn btn-sm ${isSaved?'btn-success':'btn-outline'}" onclick="toggleSaveNote('${n.id}','${esc(n.title)}')">
+            ${isSaved ? '✓ ' + t("saved") : '📥 ' + t("save_offline")}
+          </button>
+        </div>
+        <h4 style="font-size:15px; margin-bottom:6px; cursor:pointer;" onclick="openNoteModal('${n.id}')">${esc(n.title)}</h4>
+        <p style="font-size:13px; color:var(--text-muted); white-space:pre-line; line-height:1.5;">${esc(n.content)}</p>
+        <div style="margin-top:8px;">
+          <button class="btn btn-outline btn-sm" onclick="openNoteModal('${n.id}')">📖 ${t("read_note")}</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleSaveNote(id, title) {
+  const exists = db.savedItems.some(x => x.type === "note" && x.refId === id);
+  if (exists) {
+    db.savedItems = db.savedItems.filter(x => !(x.type === "note" && x.refId === id));
+    saveDB();
+    showToast(db.lang==="bn"?"অফলাইন থেকে সরানো হয়েছে":"Removed from offline");
+  } else {
+    db.savedItems.push({ type: "note", refId: id, label: "📚 " + title });
+    saveDB();
+    showToast(t("saved") + " ✓");
+  }
+  render();
+}
+
+function openNoteModal(id) {
+  const n = db.eduNotes.find(x => x.id === id);
+  if (!n) return;
+  const isSaved = db.savedItems.some(x => x.type === "note" && x.refId === n.id);
+  openModal(n.cat + " Note", `
+    <h3 style="margin-bottom:10px; color:var(--primary);">${esc(n.title)}</h3>
+    <div class="card" style="background:var(--bg); white-space:pre-line; line-height:1.7; font-size:14px;">${esc(n.content)}</div>
+    <button class="btn ${isSaved?'btn-success':'btn-primary'} btn-block" onclick="toggleSaveNote('${n.id}','${esc(n.title)}'); closeModal();">
+      ${isSaved ? '✓ ' + t("saved") : '📥 ' + t("save_offline")}
+    </button>
+  `);
+}
+
+let quizIdx = 0, quizScore = 0;
+function startQuiz() { quizIdx = 0; quizScore = 0; renderQuizModal(); }
+
+function renderQuizModal() {
+  if (quizIdx >= db.quizzes.length) {
+    openModal("🎉 Quiz Completed!", `
+      <div style="text-align:center; padding:16px 0;">
+        <h2 style="font-size:32px; color:var(--primary);">${quizScore} / ${db.quizzes.length}</h2>
+        <p style="margin:10px 0 18px; color:var(--text-muted);">${db.lang==="bn"?"চমৎকার! নিয়মিত অনুশীলন চালিয়ে যান।":"Great job practicing! Keep learning."}</p>
+        <button class="btn btn-primary btn-block" onclick="closeModal()">Done</button>
+      </div>
+    `);
+    return;
+  }
+  const q = db.quizzes[quizIdx];
+  openModal(`Quiz (${quizIdx + 1}/${db.quizzes.length}) - ${q.cat}`, `
+    <p style="font-size:15px; font-weight:700; margin-bottom:14px;">${esc(q.q)}</p>
+    <div>${q.opts.map((o, i) => `<button class="quiz-option" onclick="answerQuiz(this, ${i}, ${q.ans})">${esc(o)}</button>`).join("")}</div>
+  `);
+}
+
+function answerQuiz(btn, chosen, correct) {
+  document.querySelectorAll(".quiz-option").forEach(b => b.disabled = true);
+  if (chosen === correct) { btn.classList.add("correct"); quizScore++; }
+  else { btn.classList.add("wrong"); document.querySelectorAll(".quiz-option")[correct].classList.add("correct"); }
+  setTimeout(() => { quizIdx++; renderQuizModal(); }, 900);
+}
+
+/* =========================================================
+   10. EMERGENCY CENTER (999, POLICE, FIRE, HOSPITAL)
+   ========================================================= */
+function renderEmergency() {
+  const types = [
+    { id: "All", bn: "সকল", en: "All" },
+    { id: "National", bn: "৯৯৯", en: "999" },
+    { id: "Police", bn: "পুলিশ", en: "Police" },
+    { id: "Fire", bn: "ফায়ার সার্ভিস", en: "Fire" },
+    { id: "Hospital", bn: "হাসপাতাল", en: "Hospital" }
+  ];
+  const q = filters.emergQuery.trim().toLowerCase();
+  const list = db.emergency.filter(e =>
+    (filters.emergType === "All" || e.type === filters.emergType) &&
+    (!q || e.name.toLowerCase().includes(q) || e.dist.toLowerCase().includes(q) || e.num.includes(q))
+  );
+
+  return `
+    <div class="section-title">
+      <span>🚑 ${t("emerg_title")}</span>
+      <button class="btn btn-outline btn-sm" onclick="navigate('home')">← ${db.lang==="bn"?"হোম":"Home"}</button>
+    </div>
+
+    <div class="sos-banner">
+      <div>
+        <div style="font-weight:800; font-size:16px;">🚨 ${t("sos_title")}</div>
+        <div style="font-size:12px; opacity:0.9;">${t("sos_sub")}</div>
+      </div>
+      <a href="tel:999" class="sos-btn">${t("call_now")}</a>
+    </div>
+
+    <div class="chip-row">
+      ${types.map(tp => `<button class="chip ${filters.emergType===tp.id?'active':''}" onclick="filters.emergType='${tp.id}'; render();">${db.lang==="bn"?tp.bn:tp.en}</button>`).join("")}
+    </div>
+
+    <div class="search-box">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" value="${esc(filters.emergQuery)}" placeholder="${db.lang==="bn"?"হাসপাতাল, পুলিশ বা জেলা খুঁজুন...":"Search hospital, police, district..."}" oninput="filters.emergQuery=this.value; render();" />
+    </div>
+
+    ${list.map(e => `
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <span class="badge badge-red">${esc(e.type)}</span> <span class="badge badge-blue">${esc(e.dist)}</span>
+          <h4 style="font-size:14px; margin-top:4px;">${esc(e.name)}</h4>
+          <p style="font-size:13px; font-weight:700; color:var(--primary);">${esc(e.num)}</p>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:5px;">
+          <a href="tel:${esc(e.num)}" class="btn btn-danger btn-sm">📞 ${t("call")}</a>
+          <button class="btn btn-outline btn-sm" onclick="copyText('${esc(e.num)}')">📋 ${t("copy")}</button>
+        </div>
+      </div>
+    `).join("")}
+
+    <div class="card">
+      <h4 style="margin-bottom:8px;">🛡️ ${db.lang==="bn"?"নিরাপত্তা নির্দেশিকা":"Safety Instructions"}</h4>
+      <ul style="padding-left:18px; font-size:13px; color:var(--text-muted); line-height:1.6;">
+        <li>${db.lang==="bn"?"ভূমিকম্পের সময় শক্ত টেবিলের নিচে আশ্রয় নিন, লিফট ব্যবহার করবেন না।":"During an earthquake, take cover under a sturdy table; avoid elevators."}</li>
+        <li>${db.lang==="bn"?"আগুন লাগলে মেইন সুইচ বন্ধ করুন ও দ্রুত ৯৯৯/১৬১৬৩-এ কল করুন।":"In case of fire, turn off main power and call 999 / 16163 immediately."}</li>
+        <li>${db.lang==="bn"?"সড়ক দুর্ঘটনায় আহত ব্যক্তিকে সাবধানে নিরাপদ স্থানে সরিয়ে অ্যাম্বুলেন্স ডাকুন।":"For road accidents, move injured safely if needed and call 16263 / 999."}</li>
+      </ul>
+    </div>
+  `;
+}
+
+/* =========================================================
+   11. USER ACCOUNT, SAVED ITEMS & SETTINGS
+   ========================================================= */
+function renderProfile() {
+  const u = db.currentUser;
+  return `
+    <div class="card" style="text-align:center; padding:20px 14px;">
+      <div style="width:64px; height:64px; border-radius:50%; background:var(--primary-soft); color:var(--primary); display:grid; place-items:center; font-size:26px; font-weight:800; margin:0 auto 10px;">
+        ${u ? esc(u.name[0]) : "G"}
+      </div>
+      <h3>${u ? esc(u.name) : t("guest")}</h3>
+      <p style="font-size:12px; color:var(--text-muted);">${u ? `${esc(u.email)} • ${esc(u.district)} • ${esc(u.bloodGroup)}` : (db.lang==="bn"?"সিঙ্ক ও প্রোফাইল ম্যানেজ করতে লগইন করুন":"Login to sync & manage profile")}</p>
+      <div style="margin-top:12px; display:flex; gap:8px; justify-content:center;">
+        ${u ? `
+          <button class="btn btn-outline btn-sm" onclick="openEditProfile()">✏️ ${t("edit_profile")}</button>
+          <button class="btn btn-danger btn-sm" onclick="logout()">${t("logout")}</button>
+        ` : `
+          <button class="btn btn-primary btn-sm" onclick="openAuthModal('login')">${t("login")}</button>
+          <button class="btn btn-outline btn-sm" onclick="openAuthModal('signup')">${t("signup")}</button>
+        `}
+      </div>
+    </div>
+
+    ${u && u.role === "admin" ? `
+      <div class="card" style="background:linear-gradient(135deg,#1E293B,#334155); color:#fff; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h4>🛡️ ${t("admin_panel")}</h4>
+          <p style="font-size:12px; opacity:0.8;">Manage users, listings & reports</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="navigate('admin')">Open</button>
+      </div>
+    ` : ""}
+
+    <div class="card">
+      <div class="section-title"><span>🔖 ${t("saved_items")} (${db.savedItems.length})</span></div>
+      ${db.savedItems.length === 0 ? `<p style="font-size:13px; color:var(--text-muted);">${db.lang==="bn"?"এখনো কোনো তথ্য সেভ করা হয়নি।":"No saved items yet."}</p>` :
+        db.savedItems.map(item => `
+          <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;">
+            <span style="cursor:pointer;" onclick="${item.type==='note'?`openNoteModal('${item.refId}')`:item.type==='donor'?`openDonorProfile('${item.refId}')`:`openServiceProfile('${item.refId}')`}">${esc(item.label)}</span>
+            <button style="border:none; background:none; color:var(--danger); cursor:pointer;" onclick="removeSaved('${item.refId}')">✕</button>
+          </div>
+        `).join("")
+      }
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span>⚙️ ${db.lang==="bn"?"সেটিংস":"Settings"}</span></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+        <span style="font-size:14px;">${db.lang==="bn"?"ভাষা (বাংলা / English)":"Language (বাংলা / English)"}</span>
+        <button class="btn btn-outline btn-sm" onclick="toggleLang()">${db.lang === "bn" ? "Switch to EN" : "বাংলা করুন"}</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0;">
+        <span style="font-size:14px;">${t("offline_sim")}</span>
+        <input type="checkbox" ${db.simulateOffline ? "checked" : ""} onchange="db.simulateOffline=this.checked; saveDB(); render();" />
+      </div>
+    </div>
+  `;
+}
+
+function saveItem(type, refId, label) {
+  if (db.savedItems.some(x => x.refId === refId)) { showToast(db.lang==="bn"?"ইতিমধ্যে সেভ করা আছে!":"Already saved!"); return; }
+  db.savedItems.push({ type, refId, label });
+  saveDB();
+  showToast(t("saved") + " ✓");
+  render();
+}
+
+function removeSaved(refId) {
+  db.savedItems = db.savedItems.filter(x => x.refId !== refId);
+  saveDB();
+  render();
+}
+
+function openAuthModal(mode) {
+  if (mode === "login") {
+    openModal(t("login"), `
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Demo Admin: <b>admin@neednow.app</b> / <b>admin123</b></p>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group"><label>Email</label><input class="form-control" id="l-email" type="email" required /></div>
+        <div class="form-group"><label>Password</label><input class="form-control" id="l-pass" type="password" required /></div>
+        <button class="btn btn-primary btn-block" type="submit">${t("login")}</button>
+      </form>
+    `);
+  } else {
+    openModal(t("signup"), `
+      <form onsubmit="handleSignup(event)">
+        <div class="form-group"><label>Full Name</label><input class="form-control" id="r-name" required /></div>
+        <div class="form-group"><label>Email</label><input class="form-control" id="r-email" type="email" required /></div>
+        <div class="form-group"><label>Password</label><input class="form-control" id="r-pass" type="password" required /></div>
+        <div class="form-group"><label>District</label><select class="form-control" id="r-dist">${DISTRICTS.map(d=>`<option>${d}</option>`).join("")}</select></div>
+        <div class="form-group"><label>Blood Group</label><select class="form-control" id="r-bg">${["A+","A-","B+","B-","AB+","AB-","O+","O-"].map(g=>`<option>${g}</option>`).join("")}</select></div>
+        <button class="btn btn-primary btn-block" type="submit">${t("signup")}</button>
+      </form>
+    `);
+  }
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById("l-email").value.trim();
+  const pass = document.getElementById("l-pass").value;
+  const user = db.users.find(u => u.email === email && u.pass === pass);
+  if (!user) { showToast("Invalid credentials!"); return; }
+  if (user.banned) { showToast("Account suspended by Admin."); return; }
+  db.currentUser = user;
+  saveDB();
+  closeModal();
+  render();
+  showToast("Welcome back, " + user.name);
+}
+
+function handleSignup(e) {
+  e.preventDefault();
+  const newUser = {
+    id: "u" + Date.now(),
+    name: document.getElementById("r-name").value.trim(),
+    email: document.getElementById("r-email").value.trim(),
+    pass: document.getElementById("r-pass").value,
+    district: document.getElementById("r-dist").value,
+    bloodGroup: document.getElementById("r-bg").value,
+    role: "user",
+    banned: false
+  };
+  db.users.push(newUser);
+  db.currentUser = newUser;
+  saveDB();
+  queueAction("users", newUser);
+  closeModal();
+  render();
+  showToast("Account created!");
+}
+
+function openEditProfile() {
+  const u = db.currentUser;
+  openModal(t("edit_profile"), `
+    <form onsubmit="saveProfileEdit(event)">
+      <div class="form-group"><label>Name</label><input class="form-control" id="ep-name" value="${esc(u.name)}" required /></div>
+      <div class="form-group"><label>District</label><select class="form-control" id="ep-dist">${DISTRICTS.map(d=>`<option ${u.district===d?'selected':''}>${d}</option>`).join("")}</select></div>
+      <button class="btn btn-primary btn-block" type="submit">Save Changes</button>
+    </form>
+  `);
+}
+
+function saveProfileEdit(e) {
+  e.preventDefault();
+  db.currentUser.name = document.getElementById("ep-name").value.trim();
+  db.currentUser.district = document.getElementById("ep-dist").value;
+  const idx = db.users.findIndex(x => x.id === db.currentUser.id);
+  if (idx > -1) db.users[idx] = db.currentUser;
+  saveDB();
+  closeModal();
+  render();
+  showToast("Profile updated!");
+}
+
+function logout() { db.currentUser = null; saveDB(); render(); showToast("Logged out"); }
+
+/* =========================================================
+   12. REPORTING & ADMIN PANEL
+   ========================================================= */
+function openReportModal(type, targetId, targetName) {
+  openModal("🚩 Report Listing", `
+    <p style="font-size:13px; margin-bottom:10px;">Reporting: <b>${esc(targetName)}</b></p>
+    <form onsubmit="submitReport(event, '${type}', '${targetId}', '${esc(targetName)}')">
+      <div class="form-group"><label>Reason</label>
+        <select class="form-control" id="rep-reason">
+          <option>Fake / Wrong Phone Number</option>
+          <option>Spam / Scam</option>
+          <option>Inappropriate Behavior</option>
+        </select>
+      </div>
+      <button class="btn btn-danger btn-block" type="submit">Submit Report</button>
+    </form>
+  `);
+}
+
+function submitReport(e, type, targetId, targetName) {
+  e.preventDefault();
+  const rep = {
+    id: "rep" + Date.now(),
+    type, targetId, targetName,
+    reason: document.getElementById("rep-reason").value,
+    time: new Date().toLocaleDateString()
+  };
+  db.reports.unshift(rep);
+  saveDB();
+  queueAction("reports", rep);
+  closeModal();
+}
+
+function renderAdmin() {
+  if (!db.currentUser || db.currentUser.role !== "admin") {
+    return `<div class="card"><h3>Access Denied</h3><p>Admin privileges required.</p></div>`;
+  }
+  return `
+    <div class="section-title">
+      <span>🛡️ ${t("admin_panel")}</span>
+      <button class="btn btn-outline btn-sm" onclick="navigate('profile')">← Back</button>
+    </div>
+    <div class="card">
+      <h4 style="margin-bottom:8px;">🚩 User Reports (${db.reports.length})</h4>
+      ${db.reports.length === 0 ? `<p style="font-size:12px; color:var(--text-muted);">No pending reports.</p>` :
+        db.reports.map(r => `
+          <div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;">
+            <b>${esc(r.targetName)}</b> (${r.type}) - <span style="color:var(--danger);">${esc(r.reason)}</span>
+            <div style="margin-top:6px; display:flex; gap:6px;">
+              <button class="btn btn-danger btn-sm" onclick="adminRemoveListing('${r.type}','${r.targetId}','${r.id}')">Remove Listing</button>
+              <button class="btn btn-outline btn-sm" onclick="adminDismissReport('${r.id}')">Dismiss</button>
+            </div>
+          </div>
+        `).join("")
+      }
+    </div>
+    <div class="card">
+      <h4 style="margin-bottom:8px;">👥 Manage Users (${db.users.length})</h4>
+      ${db.users.map(u => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); font-size:13px;">
+          <span>${esc(u.name)} (${u.role})</span>
+          ${u.role !== 'admin' ? `<button class="btn btn-sm ${u.banned?'btn-success':'btn-danger'}" onclick="toggleBan('${u.id}')">${u.banned?'Unban':'Ban'}</button>` : ''}
+        </div>
+      `).join("")}
+    </div>
+    <div class="card">
+      <h4 style="margin-bottom:8px;">📚 Add Education Note</h4>
+      <form onsubmit="adminAddNote(event)">
+        <div class="form-group"><select class="form-control" id="an-cat"><option>SSC</option><option>HSC</option><option>English</option><option>ICT</option><option>Science</option></select></div>
+        <div class="form-group"><input class="form-control" id="an-title" placeholder="Note Title" required /></div>
+        <div class="form-group"><textarea class="form-control" id="an-body" placeholder="Note Content" required></textarea></div>
+        <button class="btn btn-primary btn-sm btn-block" type="submit">Publish Note</button>
+      </form>
+    </div>
+  `;
+}
+
+function adminRemoveListing(type, targetId, repId) {
+  if (type === "donor") db.donors = db.donors.filter(d => d.id !== targetId);
+  if (type === "service") db.services = db.services.filter(s => s.id !== targetId);
+  db.reports = db.reports.filter(r => r.id !== repId);
+  saveDB(); render(); showToast("Fake listing removed!");
+}
+
+function adminDismissReport(repId) { db.reports = db.reports.filter(r => r.id !== repId); saveDB(); render(); }
+function toggleBan(uid) { const u = db.users.find(x => x.id === uid); if (u) { u.banned = !u.banned; saveDB(); render(); } }
+
+function adminAddNote(e) {
+  e.preventDefault();
+  const note = {
+    id: "e" + Date.now(),
+    cat: document.getElementById("an-cat").value,
+    title: document.getElementById("an-title").value.trim(),
+    content: document.getElementById("an-body").value.trim()
+  };
+  db.eduNotes.unshift(note);
+  saveDB();
+  queueAction("eduNotes", note);
+  render();
+  showToast("Education note published!");
+}
+
+function openNotifications() {
+  document.getElementById("notif-dot").style.display = "none";
+  openModal("🔔 " + (db.lang==="bn"?"নোটিফিকেশন":"Notifications"), db.notifications.map(n => `
+    <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+      <div style="font-weight:700; font-size:14px;">${esc(n.title)}</div>
+      <div style="font-size:13px; color:var(--text-muted); margin:3px 0;">${esc(n.body)}</div>
+      <div style="font-size:11px; color:var(--primary);">${esc(n.time)}</div>
+    </div>
+  `).join(""));
+}
+
+/* =========================================================
+   13. INITIALIZE
+   ========================================================= */
+applyI18nStatic();
+render();
+</script>
+</body>
+</html>
